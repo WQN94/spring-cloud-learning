@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.userservice.mapper.UserMapper">
+
+    <!-- 根据年龄范围查询用户 -->
+    <select id="selectByAgeRange" resultType="com.example.userservice.entity.User">
+        SELECT * FROM user
+        WHERE deleted = 0
+        AND age BETWEEN #{minAge} AND #{maxAge}
+        ORDER BY age ASC
+    </select>
+
+    <!-- 分页查询用户列表（复杂查询） -->
+    <select id="selectUserPage" resultType="com.example.userservice.entity.User">
+        SELECT * FROM user
+        WHERE deleted = 0
+        <if test="params.username != null and params.username != ''">
+            AND username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="params.email != null and params.email != ''">
+            AND email LIKE CONCAT('%', #{params.email}, '%')
+        </if>
+        <if test="params.minAge != null">
+            AND age >= #{params.minAge}
+        </if>
+        <if test="params.maxAge != null">
+            AND age &lt;= #{params.maxAge}
+        </if>
+        <if test="params.status != null">
+            AND status = #{params.status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

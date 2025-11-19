@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloud-gateway
+  cloud:
+    # 禁用 SpringBoot 与 SpringCloud 版本兼容检查
+    compatibility-verifier:
+      enabled: false
+    # 启用负载均衡
+    loadbalancer:
+      enabled: true
+    gateway:
+      discovery:
+        locator:
+          enabled: true  # ????????????????
+          lower-case-service-id: true  # ???????
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/user/**
+         # filters:
+         #   - StripPrefix=1
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**
+         # filters:
+         #   - StripPrefix=1
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/product/**
+         # filters:
+         #   - StripPrefix=1
+        - id: complete-order-route
+          uri: lb://order-service
+          predicates:
+            - Path=/complete-order/**
+         # filters:
+         #   - StripPrefix=1
+        - id: monitor-route
+          uri: lb://order-service
+          predicates:
+            - Path=/monitor/**
+         # filters:
+         #   - StripPrefix=1
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+
+# ????
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.cloud.gateway: debug
